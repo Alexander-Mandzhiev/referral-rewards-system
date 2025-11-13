@@ -1,0 +1,24 @@
+app:
+  host: "0.0.0.0"
+  port: "8080"
+  read_timeout_sec: 15
+  write_timeout_sec: 15
+  idle_timeout_sec: 60
+
+database:
+  host: "postgres"
+  port: "5432"
+  user: "postgres"
+  password: "postgres"
+  dbname: "referral_rewards"
+  sslmode: "disable"
+
+jwt:
+  secret_key: "dev-secret-key-change-in-production"
+  token_expiry: 24
+  refresh_expiry: 168
+
+logger:
+  level: "info"
+  as_json: true
+

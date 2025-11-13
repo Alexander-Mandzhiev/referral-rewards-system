@@ -1,0 +1,382 @@
+{
+	"info": {
+		"_postman_id": "referral-rewards-system",
+		"name": "Referral Rewards System",
+		"description": "API коллекция для системы реферальных наград",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.token) {",
+									"        pm.collectionVariables.set('token', response.token);",
+									"        pm.collectionVariables.set('user_id', pm.response.headers.get('X-User-ID') || '');",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"testuser\",\n    \"email\": \"test@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Регистрация нового пользователя"
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.token) {",
+									"        pm.collectionVariables.set('token', response.token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"testuser\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Авторизация пользователя"
+					},
+					"response": []
+				}
+			],
+			"description": "Эндпоинты для аутентификации"
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Get Me",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.id) {",
+									"        pm.collectionVariables.set('user_id', response.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users/me",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								"me"
+							]
+						},
+						"description": "Получить информацию о текущем аутентифицированном пользователе (ID берется из JWT токена)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Status",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users/{{user_id}}/status?limit=50&page=1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								"{{user_id}}",
+								"status"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Количество транзакций на странице (максимум 100, по умолчанию 50)"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Номер страницы (начинается с 1)"
+								}
+							]
+						},
+						"description": "Получить полную информацию о пользователе с поддержкой пагинации транзакций"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Leaderboard",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users/leaderboard?limit=10&page=1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								"leaderboard"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "10",
+									"description": "Количество пользователей на странице (максимум 100)"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Номер страницы (начинается с 1)"
+								}
+							]
+						},
+						"description": "Получить топ пользователей по балансу"
+					},
+					"response": []
+				}
+			],
+			"description": "Эндпоинты для работы с пользователями"
+		},
+		{
+			"name": "Tasks",
+			"item": [
+				{
+					"name": "Get Active Tasks",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/tasks/active",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"tasks",
+								"active"
+							]
+						},
+						"description": "Получить список активных заданий"
+					},
+					"response": []
+				},
+				{
+					"name": "Complete Task",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"task_id\": \"{{task_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/users/{{user_id}}/task/complete",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								"{{user_id}}",
+								"task",
+								"complete"
+							]
+						},
+						"description": "Выполнить задание пользователем"
+					},
+					"response": []
+				},
+				{
+					"name": "Set Referrer",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"referral_code\": \"{{referral_code}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/users/referrer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								"referrer"
+							]
+						},
+						"description": "Установить реферера по реферальному коду (ID пользователя берется из JWT токена)"
+					},
+					"response": []
+				}
+			],
+			"description": "Эндпоинты для работы с заданиями"
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "task_id",
+			"value": "",
+			"type": "string",
+			"description": "ID задания (можно получить из Get User Status)"
+		},
+		{
+			"key": "referral_code",
+			"value": "",
+			"type": "string",
+			"description": "Реферальный код другого пользователя"
+		}
+	]
+}
+

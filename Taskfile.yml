@@ -1,0 +1,64 @@
+version: '3'
+
+tasks:
+  default:
+    desc: Показать справку по командам
+    cmds:
+      - task --list
+
+  up:
+    desc: Запустить проект (docker-compose up)
+    cmds:
+      - docker-compose up -d
+    postcmds:
+      - echo "✅ Проект запущен"
+
+  down:
+    desc: Остановить проект, удалить volumes и билды
+    cmds:
+      - docker-compose down -v --rmi local
+    postcmds:
+      - echo "✅ Проект остановлен, volumes и билды удалены"
+
+  mocks:
+    desc: Генерация моков с помощью mockery
+    cmds:
+      - mockery
+    postcmds:
+      - echo "✅ Моки сгенерированы"
+
+  mocks-clean:
+    desc: Удаление всех сгенерированных моков
+    cmds:
+      - |
+        {{if eq OS "windows"}}
+        powershell -Command "Get-ChildItem -Path internal -Recurse -Directory -Filter mocks | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue"
+        {{else}}
+        find internal -type d -name mocks -exec rm -rf {} + 2>/dev/null || true
+        {{end}}
+    postcmds:
+      - echo "✅ Моки удалены"
+
+  test:
+    desc: Запуск всех тестов (API и сервисный слой)
+    cmds:
+      - go test ./internal/api/auth/v1/test ./internal/api/task/v1/test ./internal/api/user/v1/test
+      - go test ./internal/service/auth/test ./internal/service/referral/test ./internal/service/task/test ./internal/service/user/test
+    postcmds:
+      - echo "✅ Тесты завершены"
+
+  test-cover:
+    desc: Запуск тестов API и сервисного слоя с покрытием
+    cmds:
+      - go test ./internal/api/auth/v1/test ./internal/api/task/v1/test ./internal/api/user/v1/test -cover
+      - go test ./internal/service/auth/test ./internal/service/referral/test ./internal/service/task/test ./internal/service/user/test -cover
+    postcmds:
+      - echo "✅ Тесты с покрытием завершены"
+
+  test-verbose:
+    desc: Запуск тестов API и сервисного слоя с подробным выводом
+    cmds:
+      - go test ./internal/api/auth/v1/test ./internal/api/task/v1/test ./internal/api/user/v1/test -v
+      - go test ./internal/service/auth/test ./internal/service/referral/test ./internal/service/task/test ./internal/service/user/test -v
+    postcmds:
+      - echo "✅ Тесты завершены"
